@@ -43,50 +43,104 @@ star-vault/
     └── vite.config.ts
 ```
 
-## Getting Started
+## 🚀 Quick Start (Clone & Test Locally)
 
-### Prerequisites
-
-- Rust and Cargo
-- Node.js 18+
-- Stellar CLI (optional)
-
-### Smart Contract
-
-1. Build the smart contract:
+### Step 1: Clone the Repository
 ```bash
-cd contracts/vault
-cargo build --target wasm32-unknown-unknown --release
+git clone https://github.com/gabrielantonyxaviour/star-vault.git
+cd star-vault
 ```
 
-2. The compiled WASM file will be in `target/wasm32-unknown-unknown/release/`
+### Step 2: Install Prerequisites
+- **Rust & Cargo**: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
+- **wasm32 target**: `rustup target add wasm32-unknown-unknown`
+- **Node.js 18+**: https://nodejs.org/
+- **Stellar CLI**: `cargo install --locked stellar-cli --features opt`
 
-### Frontend
+### Step 3: Run Automated Tests
+```bash
+# Run all tests (contract + frontend build)
+./scripts/test-local.sh
+```
 
-1. Install dependencies:
+Or test manually:
+
+**Test Smart Contract:**
+```bash
+cd contracts/vault
+cargo test                                              # Run unit tests
+cargo build --target wasm32-unknown-unknown --release  # Build WASM
+```
+
+**Test Frontend:**
 ```bash
 cd frontend
 npm install
+npm run build  # TypeScript check
+npm run dev    # Start dev server
 ```
 
-2. Create a `.env` file:
+### Step 4: Deploy to Stellar Testnet
+
+**Option A: Automated (Recommended)**
 ```bash
+./scripts/deploy.sh
+# Follow the prompts to deploy and initialize
+```
+
+**Option B: Manual**
+```bash
+# Generate identity
+stellar keys generate alice --network testnet
+
+# Fund testnet account
+stellar keys fund alice --network testnet
+
+# Deploy contract
+stellar contract deploy \
+  --wasm contracts/vault/target/wasm32-unknown-unknown/release/star_vault.wasm \
+  --source alice \
+  --network testnet
+
+# Initialize (use CONTRACT_ID from above)
+stellar contract invoke \
+  --id <CONTRACT_ID> \
+  --source alice \
+  --network testnet \
+  -- initialize
+```
+
+### Step 5: Setup Frontend
+```bash
+cd frontend
 cp .env.example .env
+# Edit .env and add:
+# VITE_STELLAR_PUBLIC_KEY=<your_public_key>
+# VITE_CONTRACT_ADDRESS=<contract_id_from_deployment>
 ```
 
-3. Add your Stellar credentials to `.env`:
-```
-VITE_STELLAR_PUBLIC_KEY=your_public_key
-VITE_STELLAR_SECRET_PHRASE=your_secret_phrase
-VITE_CONTRACT_ADDRESS=your_contract_address
-```
-
-4. Start the development server:
+### Step 6: Run the App
 ```bash
 npm run dev
+# Visit http://localhost:3000
 ```
 
-5. Open http://localhost:3000 in your browser
+## ⚠️ Important Notes
+
+### Current Implementation Status:
+- ✅ Smart contract fully implemented and tested
+- ✅ Frontend UI complete with all components
+- ✅ WASM contract compiled (7.5KB)
+- ⚠️ Contract NOT deployed to network yet
+- ⚠️ Frontend uses localStorage mock (not real contract calls)
+
+### To Make Production-Ready:
+1. Deploy contract using `./scripts/deploy.sh`
+2. Update `frontend/src/hooks/useVaultContract.ts` to use real Stellar SDK calls
+3. Replace localStorage with actual contract invocations
+4. Add proper transaction signing with Freighter wallet
+
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for detailed deployment and production setup instructions.
 
 ## Smart Contract Functions
 
